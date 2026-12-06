@@ -17,7 +17,6 @@ Technical and commercial deliverables for the Integrated Solid Waste Management 
 
 ### `tools/` — Self-hosted interactive HTML
 - **kushalnagar_waste_simulator.html** — Interactive decision-support simulator (feature toggles, population and composition sliders, scrap-rate inputs, live KPIs and charts).
-- **SWM_Financial_Model_Glossary.html** — Searchable glossary of every term used in the financial model.
 - **Model_Logic_and_Formula_Reference.html** — Logic-flow charts and formula walkthroughs for the simulator and the integrated financial model.
 
 ### `assets/` — Generated figures
