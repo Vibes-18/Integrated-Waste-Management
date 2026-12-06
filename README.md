@@ -22,9 +22,6 @@ Technical and commercial deliverables for the Integrated Solid Waste Management 
 - **SWM_Financial_Model_Glossary.html** — Searchable glossary of every term used in the financial model.
 - **Model_Logic_and_Formula_Reference.html** — Logic-flow charts and formula walkthroughs for the simulator and the integrated financial model.
 
-### `presentation/`
-- **Kushalnagar_SWM_Presentation.pptx** — Programme pitch deck (waste composition, infrastructure gap matrix, technology-choice evidence, financial snapshot).
-
 ### `assets/` — Generated figures
 - Waste composition, infrastructure gap matrices, BOCR technology matrix, and cross-study comparison images used in the deck.
 
