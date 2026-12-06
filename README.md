@@ -8,10 +8,8 @@ Technical and commercial deliverables for the Integrated Solid Waste Management 
 
 ## Repository contents
 
-### `docs/` — Technical reference documents
-- **Anaerobic_Digestion_Technical_Reference.md** — AD science, operating envelope (FOS/TAC, OLR, HRT/SRT), commissioning, troubleshooting, and a vendor-interrogation checklist.
-- **Plastic_Recycling_Feasibility_Kushalnagar.md** — Full feasibility: process train, polymer comparison, machinery selection, market and location analysis, phased strategy.
-- **Waste_Process_Flow_and_Operating_Instructions.md** — Stage-by-stage waste movement (gate → digester → digestate) plus a do's-and-don'ts operating discipline.
+### `docs/`
+- **SWM_Financial_Model_Glossary.html** — Searchable, self-hosted glossary of every term used in the financial model.
 
 ### `models/` — Financial models (Excel)
 - **Kushalnagar_SWM_Financial_Model.xlsx** — Integrated SWM model: 9 sheets (Dashboard, Assumptions, Waste Profile, Revenue, CAPEX, OPEX, Scenarios, Cashflow 10Y). NPV / IRR / payback / cost-recovery with ramped scenarios.
