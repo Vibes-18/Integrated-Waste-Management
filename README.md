@@ -1,35 +1,72 @@
-# Integrated-Waste-Management
+# Integrated Solid Waste Management — Kushalnagar, Kodagu (Karnataka)
 
-Interactive dashboards and maps to help visualize waste related problems in the town of Kodagu, Karnataka.
+> Interactive decision-support tools, financial models, and technical analysis for a municipal solid-waste-management programme — including dashboards and maps to help visualise waste-related problems in Kodagu.
 
-Technical and commercial deliverables for the Integrated Solid Waste Management programme for **Kushalnagar Town Municipal Council (TMC)**, Kodagu district, Karnataka — prepared under an EPMC (Engineering, Procurement & Management Consultant) engagement.
+A portfolio case study of an end-to-end solid-waste-management (SWM) programme developed for **Kushalnagar Town Municipal Council (TMC)**, Kodagu district, Karnataka, under an EPMC (Engineering, Procurement & Management Consultant) engagement. It spans the full arc from waste characterisation and technology selection through financial modelling, feasibility analysis, and stakeholder-facing decision tools.
+
+---
+
+## ▶ Live demos (interactive)
+
+> Hosted with GitHub Pages — enable under **Settings → Pages → Deploy from branch → `main` / root**, then these links go live.
+
+- **Waste Management Simulator** — toggle interventions (segregation, composting, biogas, recycling, user fees, RDF…) and watch diversion rate, landfill load, CO₂ avoided, and revenue update live:
+  `https://vibes-18.github.io/Integrated-Waste-Management/tools/kushalnagar_waste_simulator.html`
+- **Financial Model Glossary** — searchable reference for every term in the financial model:
+  `https://vibes-18.github.io/Integrated-Waste-Management/docs/SWM_Financial_Model_Glossary.html`
+- **Model Logic & Formula Reference** — logic-flow diagrams and formula walkthroughs for the simulator and the financial model:
+  `https://vibes-18.github.io/Integrated-Waste-Management/tools/Model_Logic_and_Formula_Reference.html`
+
+*(GitHub does not render `.html` in the repo view — use the links above, or open the files locally in a browser.)*
+
+---
+
+## The problem
+
+Kushalnagar generates roughly 15 tonnes of municipal waste a day with low source segregation, limited collection coverage, legacy waste in the landfill, and a river (Cauvery) adjacency that makes uncontrolled disposal an environmental and compliance risk. The TMC needed a credible, financeable plan: what to build, at what scale, funded how, and with what environmental and revenue outcomes.
+
+## Approach
+
+- Characterised the waste stream and benchmarked it against SWM Rules 2016 and CPCB norms.
+- Compared waste-to-energy and processing technologies using published multi-criteria studies, then pressure-tested each against local conditions (feedstock, scale, skills, offtake).
+- Built financial models to size infrastructure, test scenarios, and show cost recovery.
+- Packaged the analysis into interactive tools a non-technical council audience could explore.
+
+## What's in here
+
+- **Interactive simulator** — a browser-based decision-support model (vanilla JS + Chart.js): population and composition sliders, eight intervention toggles, scrap-rate inputs, and live KPIs, charts, and a scenario outcome table.
+- **Two financial models (Excel)** — an integrated 9-sheet SWM model (revenue build-up, CAPEX/OPEX, 10-year cashflow, NPV/IRR/payback, scenario analysis) and a 7-sheet plastic-recycling model with four capacity scenarios and a live feedstock-adequacy check.
+- **Technical analysis** — a feasibility study for plastic recycling (process, polymers, machinery, market, siting) and supporting reference material.
+- **Figures** — waste composition, infrastructure gap matrices, and a cross-study technology-comparison used in the programme deck.
+
+## Skills demonstrated
+
+Financial modelling · scenario & sensitivity analysis · data visualisation · feasibility & techno-economic analysis · literature synthesis · front-end tool-building (HTML/JS/Chart.js) · translating technical analysis for non-technical decision-makers.
+
+## My role
+
+*(Tailor this to your actual contribution and team context before sharing.)*
+Led the analysis and built the models and decision-support tools for the engagement — waste characterisation, technology evaluation, financial modelling, and the interactive simulator — and packaged the outputs for presentation to the municipal council.
 
 ---
 
 ## Repository contents
 
-### `docs/`
-- **SWM_Financial_Model_Glossary.html** — Searchable, self-hosted glossary of every term used in the financial model.
+```
+docs/      SWM_Financial_Model_Glossary.html
+models/    Kushalnagar_SWM_Financial_Model.xlsx, Kushalnagar_Plastic_Recycling_Model.xlsx
+tools/     kushalnagar_waste_simulator.html, Model_Logic_and_Formula_Reference.html
+assets/    waste composition, gap matrices, cross-study comparison (PNG)
+```
 
-### `models/` — Financial models (Excel)
-- **Kushalnagar_SWM_Financial_Model.xlsx** — Integrated SWM model: 9 sheets (Dashboard, Assumptions, Waste Profile, Revenue, CAPEX, OPEX, Scenarios, Cashflow 10Y). NPV / IRR / payback / cost-recovery with ramped scenarios.
-- **Kushalnagar_Plastic_Recycling_Model.xlsx** — Plastic recycling model: 7 sheets, four capacity scenarios (1 / 3 / 5 / 10 TPD) with a live feedstock-adequacy check and sensitivity analysis.
+- The simulator loads Chart.js and fonts from a CDN, so it needs an internet connection to draw its charts. The glossary and logic reference are fully self-contained and work offline.
+- The Excel models are formula-driven — edit the **Assumptions** sheet and the rest recalculates.
 
-### `tools/` — Self-hosted interactive HTML
-- **kushalnagar_waste_simulator.html** — Interactive decision-support simulator (feature toggles, population and composition sliders, scrap-rate inputs, live KPIs and charts).
-- **Model_Logic_and_Formula_Reference.html** — Logic-flow charts and formula walkthroughs for the simulator and the integrated financial model.
+## Note on data
 
-### `assets/` — Generated figures
-- Waste composition, infrastructure gap matrices, BOCR technology matrix, and cross-study comparison images used in the deck.
+- Produced under a consulting engagement. **Figures are illustrative / working estimates pending client verification** unless stated otherwise, and are badged as such inside each file (e.g. "PROPOSED ESTIMATE", `[VERIFY]`).
 
----
+## About
 
-## Data status
-
-- Figures in these deliverables are **working estimates pending verification** unless stated otherwise, and are badged as such inside each file (e.g. "PROPOSED ESTIMATE", `[VERIFY]`). Key items still to be confirmed with the TMC include the household count and daily tonnage, the ward-level waste characterisation, and current statutory/incentive rates. 
-
----
-
-## Notes
-- The HTML tools are self-contained; the simulator loads Chart.js and fonts from a CDN, so it needs an internet connection to render its charts.
-- Excel models are formula-driven — change the Assumptions sheet and the rest recalculates.
+- Portfolio / CV: **[add your CV or portfolio URL here]**
+- LinkedIn: **[add your LinkedIn URL here]**
