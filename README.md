@@ -1,4 +1,6 @@
-# Integrated Solid Waste Management — Kushalnagar, Kodagu (Karnataka)
+# Integrated Solid Waste Management — Kushalnagar, Kodagu, Karnataka. 
+
+## Project Status - Defunct
 
 > Interactive decision-support tools, financial models, and technical analysis for a municipal solid-waste-management programme — including dashboards and maps to help visualise waste-related problems in Kodagu.
 
