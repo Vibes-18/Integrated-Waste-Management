@@ -2,13 +2,11 @@
 
 > Interactive decision-support tools, financial models, and technical analysis for a municipal solid-waste-management programme — including dashboards and maps to help visualise waste-related problems in Kodagu.
 
-A portfolio case study of an end-to-end solid-waste-management (SWM) programme developed for **Kushalnagar Town Municipal Council (TMC)**, Kodagu district, Karnataka, under an EPMC (Engineering, Procurement & Management Consultant) engagement. It spans the full arc from waste characterisation and technology selection through financial modelling, feasibility analysis, and stakeholder-facing decision tools.
+A portfolio case study of an end-to-end solid-waste-management (SWM) programme developed for **Kushalnagar Town Municipal Council (TMC)**, Kodagu district, Karnataka, porposed as an EPMC engagement. It spans the full arc from waste characterisation and technology selection through financial modelling, feasibility analysis, and stakeholder-facing decision tools. The project is vibe-coded with instructions given at each stage of planning and code execution, as per project requirements and data availability. 
 
 ---
 
-## ▶ Live demos (interactive)
-
-> Hosted with GitHub Pages — enable under **Settings → Pages → Deploy from branch → `main` / root**, then these links go live.
+## Interactive Dashboards
 
 - **Waste Management Simulator** — toggle interventions (segregation, composting, biogas, recycling, user fees, RDF…) and watch diversion rate, landfill load, CO₂ avoided, and revenue update live:
   `https://vibes-18.github.io/Integrated-Waste-Management/tools/kushalnagar_waste_simulator.html`
@@ -45,7 +43,6 @@ Financial modelling · scenario & sensitivity analysis · data visualisation · 
 
 ## My role
 
-*(Tailor this to your actual contribution and team context before sharing.)*
 Led the analysis and built the models and decision-support tools for the engagement — waste characterisation, technology evaluation, financial modelling, and the interactive simulator — and packaged the outputs for presentation to the municipal council.
 
 ---
