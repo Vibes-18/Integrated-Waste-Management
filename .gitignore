@@ -1,0 +1,17 @@
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*~
+.idea/
+.vscode/
+
+# Office / temp lock files
+~$*.xlsx
+~$*.pptx
+~$*.docx
+
+# Python (if scripts are added later)
+__pycache__/
+*.pyc
+.venv/
+venv/

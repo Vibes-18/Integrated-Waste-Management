@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Logic & Formula Reference — Kushalnagar SWM</title>
+<style>
+/* ── SELF-CONTAINED: no external requests. Intended faces named first,
+      system fallbacks after. ── */
+:root{
+  --font-display:'Bricolage Grotesque','Archivo','Segoe UI',system-ui,sans-serif;
+  --font-body:'Public Sans',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --ink:#0E2620; --ink2:#3A4C45; --muted:#6B7A73;
+  --paper:#EFF2EE; --card:#FFFFFF; --rule:#D7DED8;
+  --input:#1B6FB8; --derived:#5B6B72; --pathway:#1F8A4C;
+  --output:#B37400; --agg:#0E6B6B;
+  --input-l:#E2EEF8; --derived-l:#EBEFF0; --pathway-l:#E2F4E9;
+  --output-l:#FBF0DA; --agg-l:#DDF0F0;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+
+.wrap{max-width:1000px;margin:0 auto;padding:0 24px}
+
+header{background:var(--ink);color:#EAF0EC;padding:40px 0 34px}
+header .eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8FB0A2;margin-bottom:12px}
+header h1{font-family:var(--font-display);font-weight:800;font-size:clamp(26px,4.5vw,42px);line-height:1.05;letter-spacing:-.02em}
+header p{margin-top:14px;max-width:64ch;color:#B9C9C0;font-size:15px}
+
+nav{position:sticky;top:0;z-index:10;background:rgba(239,242,238,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule);padding:12px 0}
+nav .wrap{display:flex;flex-wrap:wrap;gap:8px}
+nav a{font-family:var(--font-mono);font-size:12px;text-decoration:none;color:var(--ink2);border:1.5px solid var(--rule);background:var(--card);padding:6px 12px;border-radius:20px}
+nav a:hover{border-color:var(--ink2)}
+
+section{padding:44px 0 8px}
+h2{font-family:var(--font-display);font-weight:700;font-size:clamp(21px,3vw,30px);letter-spacing:-.015em;padding-bottom:10px;border-bottom:2px solid var(--ink);margin-bottom:8px}
+h3{font-family:var(--font-display);font-weight:600;font-size:18px;margin:28px 0 10px;color:var(--ink)}
+h4{font-size:14px;font-weight:700;margin:18px 0 6px;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
+p.lead{color:var(--ink2);margin:8px 0 4px;max-width:72ch}
+
+.chart-card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px;margin:18px 0;overflow-x:auto}
+svg{display:block;margin:0 auto;max-width:100%;height:auto}
+
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin:12px 2px 0;font-size:12.5px;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px;background:var(--card);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+th{background:var(--ink);color:#fff;text-align:left;padding:9px 12px;font-size:11px;letter-spacing:.05em;text-transform:uppercase;font-weight:700}
+td{padding:9px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#F5F8F5}
+code,.mono{font-family:var(--font-mono);font-size:12.5px;background:#EDF3EF;border:1px solid #DCE6DF;border-radius:4px;padding:1px 5px}
+td code{white-space:nowrap}
+
+.formula{font-family:var(--font-mono);font-size:13px;background:#0E2620;color:#CDEBD9;padding:12px 16px;border-radius:8px;margin:10px 0;overflow-x:auto;line-height:1.7}
+.formula .c{color:#7FB89A}
+.formula .k{color:#F0C674}
+
+.note{border-left:3px solid var(--output);background:var(--output-l);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0;font-size:13.5px;color:#5A4300}
+.note strong{color:#7A5A00}
+
+footer{border-top:1px solid var(--rule);margin-top:40px;padding:24px 0 60px;font-size:12.5px;color:var(--muted)}
+
+@media print{
+  nav{display:none} body{background:#fff}
+  header{background:#fff;color:#000} header .eyebrow,header p{color:#444}
+  .chart-card,table{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Kushalnagar SWM · Technical Documentation</div>
+    <h1>Model Logic &amp; Formula Reference</h1>
+    <p>How the two quantitative tools work, end to end — the interactive waste simulator and the 9-sheet financial model. Every variable, coefficient and formula is documented so the models can be audited, defended, or handed to a technical partner.</p>
+  </div>
+</header>
+
+<nav><div class="wrap">
+  <a href="#sim-chart">Simulator · logic chart</a>
+  <a href="#sim-vars">Simulator · variables</a>
+  <a href="#sim-formulas">Simulator · formulas</a>
+  <a href="#fin-chart">Financial · logic chart</a>
+  <a href="#fin-vars">Financial · variables</a>
+  <a href="#fin-formulas">Financial · formulas</a>
+</div></nav>
+
+<!-- ============================ PART A ============================ -->
+<section id="sim-chart"><div class="wrap">
+  <h2>Part A — Waste Simulator</h2>
+  <p class="lead">The simulator recalculates on every slider move or feature toggle through one function, <code>compute()</code>. It flows top-to-bottom in four stages: <strong>inputs → derived quantities → diversion pathways → outputs</strong>. The chart below mirrors that function exactly.</p>
+
+  <div class="chart-card">
+  <svg viewBox="0 0 960 1080" role="img" aria-label="Waste simulator calculation logic flow">
+    <defs>
+      <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+        <path d="M0,0 L7,3 L0,6 Z" fill="#8AA0A8"/>
+      </marker>
+      <style>
+        .box{rx:9;ry:9;stroke-width:1.5}
+        .t{font-family:var(--font-body,sans-serif);fill:#12261E}
+        .tb{font-weight:700}
+        .tm{font-family:var(--font-mono,monospace);font-size:11px;fill:#3A4C45}
+        .band{font-family:var(--font-display,sans-serif);font-weight:700;font-size:12px;fill:#6B7A73;letter-spacing:.08em}
+        .flow{stroke:#8AA0A8;stroke-width:1.6;fill:none}
+      </style>
+    </defs>
+
+    <!-- BAND 1 INPUTS -->
+    <text x="20" y="30" class="band">① INPUTS  (blue — you set these)</text>
+    <rect x="20"  y="42" width="212" height="86" class="box" fill="var(--input-l)" stroke="var(--input)"/>
+    <text x="32" y="64" class="t tb" font-size="13">Population</text>
+    <text x="32" y="84" class="tm">households (hh)</text>
+    <text x="32" y="100" class="tm">kg / HH / day</text>
+    <text x="32" y="116" class="tm">organic %</text>
+
+    <rect x="252" y="42" width="212" height="86" class="box" fill="var(--input-l)" stroke="var(--input)"/>
+    <text x="264" y="64" class="t tb" font-size="13">Dry composition</text>
+    <text x="264" y="84" class="tm">6 sliders: plastic, paper,</text>
+    <text x="264" y="100" class="tm">metal, glass, e-waste,</text>
+    <text x="264" y="116" class="tm">textile → norm[k]</text>
+
+    <rect x="484" y="42" width="212" height="86" class="box" fill="var(--input-l)" stroke="var(--input)"/>
+    <text x="496" y="64" class="t tb" font-size="13">Scrap rates</text>
+    <text x="496" y="84" class="tm">6 × ₹/kg</text>
+    <text x="496" y="100" class="tm">(plastic 8, paper 5,</text>
+    <text x="496" y="116" class="tm">metal 35, e-waste 55…)</text>
+
+    <rect x="716" y="42" width="224" height="86" class="box" fill="var(--input-l)" stroke="var(--input)"/>
+    <text x="728" y="64" class="t tb" font-size="13">8 feature toggles</text>
+    <text x="728" y="84" class="tm">segregation · composting</text>
+    <text x="728" y="100" class="tm">biogas · recycling · swm</text>
+    <text x="728" y="116" class="tm">levy · iot · rdf</text>
+
+    <!-- arrows to derived -->
+    <path class="flow" d="M126,128 L126,168" marker-end="url(#ar)"/>
+    <path class="flow" d="M358,128 L358,168" marker-end="url(#ar)"/>
+    <path class="flow" d="M828,128 L828,168" marker-end="url(#ar)"/>
+
+    <!-- BAND 2 DERIVED -->
+    <text x="20" y="158" class="band">② DERIVED QUANTITIES</text>
+    <rect x="20"  y="170" width="212" height="92" class="box" fill="var(--derived-l)" stroke="var(--derived)"/>
+    <text x="32" y="190" class="tm">totalTPD = hh×kg / 1000</text>
+    <text x="32" y="210" class="tm">organicTPD = total×org%</text>
+    <text x="32" y="230" class="tm">dryTotalTPD =</text>
+    <text x="32" y="246" class="tm">   total×(1−org%)</text>
+
+    <rect x="252" y="170" width="212" height="92" class="box" fill="var(--derived-l)" stroke="var(--derived)"/>
+    <text x="264" y="190" class="tm">matTPD[k] =</text>
+    <text x="264" y="206" class="tm">  dryTotal × norm[k]</text>
+    <text x="264" y="222" class="tm">  × (sum/100)</text>
+    <text x="264" y="246" class="tm" fill="#6B7A73">per-material tonnage/day</text>
+
+    <rect x="716" y="170" width="224" height="92" class="box" fill="var(--derived-l)" stroke="var(--derived)"/>
+    <text x="728" y="190" class="tm">coverage = swm</text>
+    <text x="728" y="206" class="tm">   ? 0.97 : 0.68</text>
+    <text x="728" y="230" class="tm">segEff = segregation</text>
+    <text x="728" y="246" class="tm">   ? 1.00 : 0.55</text>
+
+    <!-- arrows to pathways -->
+    <path class="flow" d="M126,262 L126,322" marker-end="url(#ar)"/>
+    <path class="flow" d="M358,262 L358,322" marker-end="url(#ar)"/>
+    <path class="flow" d="M828,262 C828,290 358,290 358,320" marker-end="url(#ar)"/>
+    <path class="flow" d="M828,262 C828,300 630,300 630,322" marker-end="url(#ar)"/>
+
+    <!-- BAND 3 PATHWAYS -->
+    <text x="20" y="312" class="band">③ DIVERSION PATHWAYS  (green — gated by feature toggles)</text>
+    <rect x="20"  y="324" width="270" height="128" class="box" fill="var(--pathway-l)" stroke="var(--pathway)"/>
+    <text x="32" y="346" class="t tb" font-size="13">Organic diversion</text>
+    <text x="32" y="368" class="tm">if composting:</text>
+    <text x="32" y="384" class="tm">  +organic×segEff×0.42</text>
+    <text x="32" y="404" class="tm">if biogas:</text>
+    <text x="32" y="420" class="tm">  +organic×segEff×0.32</text>
+    <text x="32" y="442" class="tm" fill="#1F8A4C">cap ≤ organic×segEff×0.90</text>
+
+    <rect x="310" y="324" width="300" height="128" class="box" fill="var(--pathway-l)" stroke="var(--pathway)"/>
+    <text x="322" y="346" class="t tb" font-size="13">Dry recycling (per material)</text>
+    <text x="322" y="368" class="tm">if recycling, for each k:</text>
+    <text x="322" y="388" class="tm">  matDiverted[k] =</text>
+    <text x="322" y="404" class="tm">   matTPD[k]×RECOVERY[k]×segEff</text>
+    <text x="322" y="426" class="tm">  scrapRev += matDiverted[k]</text>
+    <text x="322" y="442" class="tm">   ×1000×rate[k]×365</text>
+
+    <rect x="630" y="324" width="310" height="128" class="box" fill="var(--pathway-l)" stroke="var(--pathway)"/>
+    <text x="642" y="346" class="t tb" font-size="13">RDF (residual)</text>
+    <text x="642" y="368" class="tm">residual = collectedTPD</text>
+    <text x="642" y="384" class="tm">   − orgDiverted − dryDiverted</text>
+    <text x="642" y="408" class="tm">if rdf:</text>
+    <text x="642" y="424" class="tm">  rdfDiverted = residual×0.45</text>
+    <text x="642" y="446" class="tm" fill="#6B7A73">RECOVERY[k]: plastic .62 paper .72</text>
+
+    <!-- arrows to aggregate -->
+    <path class="flow" d="M155,452 C155,486 480,486 480,516" marker-end="url(#ar)"/>
+    <path class="flow" d="M460,452 L480,514" marker-end="url(#ar)"/>
+    <path class="flow" d="M785,452 C785,486 480,486 480,516" marker-end="url(#ar)"/>
+
+    <!-- BAND 4 AGGREGATE -->
+    <text x="20" y="506" class="band">④ AGGREGATE</text>
+    <rect x="250" y="518" width="460" height="70" class="box" fill="var(--agg-l)" stroke="var(--agg)"/>
+    <text x="264" y="542" class="tm">totalDiverted = orgDiverted + dryDiverted + rdfDiverted</text>
+    <text x="264" y="562" class="tm">landfillTPD  = totalTPD − totalDiverted</text>
+    <text x="264" y="580" class="tm">divertRate   = totalDiverted / totalTPD × 100</text>
+
+    <path class="flow" d="M480,588 L480,628" marker-end="url(#ar)"/>
+
+    <!-- BAND 5 OUTPUTS -->
+    <text x="20" y="620" class="band">⑤ OUTPUTS  (the five KPI cards + charts)</text>
+    <rect x="20"  y="632" width="176" height="72" class="box" fill="var(--output-l)" stroke="var(--output)"/>
+    <text x="32" y="656" class="t tb" font-size="12.5">Diversion rate</text>
+    <text x="32" y="678" class="tm">divertRate %</text>
+    <text x="32" y="694" class="tm" fill="#6B7A73">vs baseline 5%</text>
+
+    <rect x="212" y="632" width="176" height="72" class="box" fill="var(--output-l)" stroke="var(--output)"/>
+    <text x="224" y="656" class="t tb" font-size="12.5">Landfill load</text>
+    <text x="224" y="678" class="tm">landfillTPD t/day</text>
+
+    <rect x="404" y="632" width="176" height="72" class="box" fill="var(--output-l)" stroke="var(--output)"/>
+    <text x="416" y="656" class="t tb" font-size="12.5">CO₂ avoided</text>
+    <text x="416" y="678" class="tm">(org×.5+dry×.1</text>
+    <text x="416" y="694" class="tm">+rdf×.05+div×.4)×365</text>
+
+    <rect x="596" y="632" width="176" height="72" class="box" fill="var(--output-l)" stroke="var(--output)"/>
+    <text x="608" y="656" class="t tb" font-size="12.5">Net revenue</text>
+    <text x="608" y="678" class="tm">−8 + Σ feature</text>
+    <text x="608" y="694" class="tm">contributions (₹L)</text>
+
+    <rect x="788" y="632" width="152" height="72" class="box" fill="var(--output-l)" stroke="var(--output)"/>
+    <text x="800" y="656" class="t tb" font-size="12.5">Jobs</text>
+    <text x="800" y="678" class="tm">swm+comp+bio</text>
+    <text x="800" y="694" class="tm">+recycling</text>
+  </svg>
+  </div>
+
+  <div class="legend">
+    <span><i style="background:var(--input)"></i>Input (editable)</span>
+    <span><i style="background:var(--derived)"></i>Derived quantity</span>
+    <span><i style="background:var(--pathway)"></i>Diversion pathway (toggle-gated)</span>
+    <span><i style="background:var(--agg)"></i>Aggregate</span>
+    <span><i style="background:var(--output)"></i>Output / KPI</span>
+  </div>
+</div></section>
+
+<section id="sim-vars"><div class="wrap">
+  <h3>Simulator — variables &amp; coefficients</h3>
+  <p class="lead">Every fixed coefficient in the model, what it represents, and why it holds that value. These are the numbers a reviewer will challenge, so each is justified.</p>
+
+  <h4>Inputs (set by sliders/toggles)</h4>
+  <table>
+    <tr><th>Variable</th><th>Meaning</th><th>Typical value</th></tr>
+    <tr><td><code>hh</code></td><td>Number of households in catchment</td><td>12,500</td></tr>
+    <tr><td><code>kg</code></td><td>Waste generated per household per day</td><td>1.2 kg</td></tr>
+    <tr><td><code>orgPct</code></td><td>Organic (wet) fraction of total waste</td><td>50–62%</td></tr>
+    <tr><td><code>norm[k]</code></td><td>Normalised share of each dry material (plastic, paper, metal, glass, e-waste, textile)</td><td>sums to dry total</td></tr>
+    <tr><td><code>rates[k]</code></td><td>Scrap sale price per material (₹/kg)</td><td>2–55</td></tr>
+    <tr><td><code>features.*</code></td><td>8 on/off intervention toggles</td><td>boolean</td></tr>
+  </table>
+
+  <h4>Fixed coefficients (the model's assumptions)</h4>
+  <table>
+    <tr><th>Coefficient</th><th>Value</th><th>Represents / justification</th></tr>
+    <tr><td>coverage (swm on/off)</td><td><code>0.97 / 0.68</code></td><td>Household collection reach. 68% is current TMC coverage; 97% with full door-to-door.</td></tr>
+    <tr><td>segEff (segregation on/off)</td><td><code>1.00 / 0.55</code></td><td>Efficiency multiplier applied to all downstream recovery. Mixed waste recovers at ~55% of segregated.</td></tr>
+    <tr><td>composting factor</td><td><code>0.42</code></td><td>Share of organics diverted by community composting.</td></tr>
+    <tr><td>biogas factor</td><td><code>0.32</code></td><td>Share of organics diverted by biogas digestion.</td></tr>
+    <tr><td>organic cap</td><td><code>0.90</code></td><td>Physical ceiling — never more than 90% of segregated organics divertible.</td></tr>
+    <tr><td>MAT_RECOVERY plastic</td><td><code>0.62</code></td><td>MRF recovery rate per material — the sellable fraction of what arrives.</td></tr>
+    <tr><td>MAT_RECOVERY paper</td><td><code>0.72</code></td><td>Higher: easy to sort, robust.</td></tr>
+    <tr><td>MAT_RECOVERY metal</td><td><code>0.88</code></td><td>Highest: valuable, magnetically separable.</td></tr>
+    <tr><td>MAT_RECOVERY glass</td><td><code>0.55</code></td><td>Lower: breakage, contamination.</td></tr>
+    <tr><td>MAT_RECOVERY e-waste</td><td><code>0.80</code></td><td>High unit value drives careful recovery.</td></tr>
+    <tr><td>MAT_RECOVERY textile</td><td><code>0.45</code></td><td>Lowest: often soiled, low value.</td></tr>
+    <tr><td>RDF factor</td><td><code>0.45</code></td><td>Share of residual convertible to refuse-derived fuel.</td></tr>
+    <tr><td>CO₂ — organic</td><td><code>0.5 t/t</code></td><td>CO₂-eq avoided per tonne organic composted/digested.</td></tr>
+    <tr><td>CO₂ — dry</td><td><code>0.1 t/t</code></td><td>Per tonne dry recycled.</td></tr>
+    <tr><td>CO₂ — RDF</td><td><code>0.05 t/t</code></td><td>Per tonne RDF.</td></tr>
+    <tr><td>CO₂ — landfill saved</td><td><code>0.4 t/t</code></td><td>Methane avoided per tonne kept out of landfill.</td></tr>
+    <tr><td>operating days</td><td><code>365</code></td><td>Annualisation factor for daily → yearly.</td></tr>
+  </table>
+</div></section>
+
+<section id="sim-formulas"><div class="wrap">
+  <h3>Simulator — formula walkthrough</h3>
+
+  <h4>1 · Waste generation &amp; composition</h4>
+  <p class="lead">Total daily tonnage is population × per-capita generation. The organic split feeds composting/biogas; the dry remainder is broken into six materials by the normalised slider shares.</p>
+  <div class="formula">
+totalTPD    = hh × kg ÷ 1000<br>
+organicTPD  = totalTPD × orgPct<br>
+dryTotalTPD = totalTPD × (1 − orgPct)<br>
+matTPD[k]   = dryTotalTPD × norm[k] × (sum ÷ 100)   <span class="c">// per material k</span>
+  </div>
+
+  <h4>2 · The two master multipliers</h4>
+  <p class="lead">Two switches gate the entire model. Door-to-door collection sets how much waste is even reached; source segregation sets how effectively everything downstream can recover it. <strong>Segregation multiplies every recovery pathway</strong> — which is why the model, like the literature, treats it as the single most decisive lever.</p>
+  <div class="formula">
+coverage = features.swm         ? 0.97 : 0.68<br>
+segEff   = features.segregation ? 1.00 : 0.55<br>
+collectedTPD = totalTPD × coverage
+  </div>
+
+  <h4>3 · Organic diversion (composting + biogas)</h4>
+  <p class="lead">Both pathways are additive but share a physical ceiling — you cannot divert more than 90% of the segregated organic stream.</p>
+  <div class="formula">
+orgDiverted = 0<br>
+<span class="k">if</span> composting: orgDiverted += organicTPD × segEff × 0.42<br>
+<span class="k">if</span> biogas:     orgDiverted += organicTPD × segEff × 0.32<br>
+orgDiverted = min(orgDiverted, organicTPD × segEff × 0.90)
+  </div>
+
+  <h4>4 · Dry recovery &amp; scrap revenue (per material)</h4>
+  <p class="lead">Recycling is computed material-by-material, because each has a different recovery rate and a different price. This is what lets the model show that metal and e-waste punch far above their tonnage in revenue.</p>
+  <div class="formula">
+<span class="k">for each</span> material k:<br>
+&nbsp;&nbsp;effRecovery   = recycling ? RECOVERY[k] × segEff : 0<br>
+&nbsp;&nbsp;matDiverted[k] = matTPD[k] × effRecovery<br>
+&nbsp;&nbsp;scrapRev(₹L)  += matDiverted[k] × 1000 × rate[k] × 365 ÷ 100000<br>
+&nbsp;&nbsp;dryDiverted   += matDiverted[k]
+  </div>
+
+  <h4>5 · Residual → RDF, then totals</h4>
+  <div class="formula">
+residualTPD  = max(0, collectedTPD − orgDiverted − dryDiverted)<br>
+rdfDiverted  = rdf ? residualTPD × 0.45 : 0<br>
+totalDiverted = orgDiverted + dryDiverted + rdfDiverted<br>
+landfillTPD  = max(0, totalTPD − totalDiverted)<br>
+divertRate   = totalDiverted ÷ totalTPD × 100
+  </div>
+
+  <h4>6 · CO₂ avoided (t/year)</h4>
+  <p class="lead">Two effects add: emissions avoided by processing the material productively, plus methane avoided by keeping it out of landfill.</p>
+  <div class="formula">
+co2Avoided       = (orgDiverted×0.5 + dryDiverted×0.1 + rdfDiverted×0.05) × 365<br>
+co2LandfillSaved = totalDiverted × 0.4 × 365<br>
+co2Total         = co2Avoided + co2LandfillSaved
+  </div>
+
+  <h4>7 · Net revenue (₹ Lakh/year)</h4>
+  <p class="lead">Starts at a −₹8L operating deficit; each active feature adds its contribution. Note the user levy scales with households, not waste.</p>
+  <div class="formula">
+revenue = −8<br>
+<span class="k">if</span> composting: += orgDiverted × 365 × 0.003        <span class="c">// ₹3/kg compost</span><br>
+<span class="k">if</span> biogas:     += organicTPD × segEff × 0.32 × 365 × 0.005<br>
+<span class="k">if</span> recycling:  += scrapRevLakh                     <span class="c">// from step 4</span><br>
+<span class="k">if</span> levy:       += hh × 70 × 12 ÷ 100000              <span class="c">// ₹70/HH/month</span><br>
+<span class="k">if</span> iot:        += 2.4                                <span class="c">// route savings</span><br>
+<span class="k">if</span> rdf:        += rdfDiverted × 365 × 0.002
+  </div>
+
+  <h4>8 · Jobs created</h4>
+  <div class="formula">
+jobs = 0<br>
+<span class="k">if</span> swm:        += round(hh ÷ 800)   <span class="c">// collection crew scales with households</span><br>
+<span class="k">if</span> composting: += 12<br>
+<span class="k">if</span> biogas:     += 8<br>
+<span class="k">if</span> recycling:  += 18
+  </div>
+
+  <div class="note"><strong>Reading the model honestly:</strong> these coefficients are calibrated planning estimates, not measured values for Kushalnagar. The recovery rates, composting/biogas factors and CO₂ intensities should be confirmed against a ward-level waste characterisation study before any figure is used for procurement or capacity sizing.</div>
+</div></section>
+
+<!-- ============================ PART B ============================ -->
+<section id="fin-chart"><div class="wrap">
+  <h2>Part B — Financial Model</h2>
+  <p class="lead">The workbook is built so that <strong>one sheet holds every input (Assumptions) and every other sheet is pure formula</strong>. Change an assumption and the whole model recalculates. The chart shows how the nine sheets depend on one another — follow the arrows to see how a single number propagates to NPV.</p>
+
+  <div class="chart-card">
+  <svg viewBox="0 0 960 760" role="img" aria-label="Financial model sheet dependency flow">
+    <defs>
+      <marker id="ar2" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+        <path d="M0,0 L7,3 L0,6 Z" fill="#8AA0A8"/>
+      </marker>
+      <style>
+        .s{rx:10;ry:10;stroke-width:1.6}
+        .st{font-family:var(--font-display,sans-serif);font-weight:700;font-size:14px;fill:#12261E}
+        .sd{font-family:var(--font-mono,monospace);font-size:10.5px;fill:#3A4C45}
+        .fl{stroke:#8AA0A8;stroke-width:1.8;fill:none}
+        .lbl{font-family:var(--font-mono,monospace);font-size:10px;fill:#6B7A73}
+      </style>
+    </defs>
+
+    <!-- ASSUMPTIONS (source) -->
+    <rect x="360" y="24" width="240" height="78" class="s" fill="var(--input-l)" stroke="var(--input)"/>
+    <text x="480" y="50" class="st" text-anchor="middle">ASSUMPTIONS</text>
+    <text x="480" y="70" class="sd" text-anchor="middle">every editable input:</text>
+    <text x="480" y="85" class="sd" text-anchor="middle">generation, ramp, recovery,</text>
+    <text x="480" y="99" class="sd" text-anchor="middle">prices, CAPEX, OPEX, finance</text>
+
+    <!-- Waste Profile -->
+    <rect x="60" y="160" width="240" height="70" class="s" fill="var(--derived-l)" stroke="var(--derived)"/>
+    <text x="180" y="186" class="st" text-anchor="middle">WASTE PROFILE</text>
+    <text x="180" y="206" class="sd" text-anchor="middle">generated → recovered</text>
+    <text x="180" y="220" class="sd" text-anchor="middle">per material · diversion rate</text>
+
+    <!-- Revenue / CAPEX / OPEX row -->
+    <rect x="40"  y="300" width="200" height="86" class="s" fill="var(--pathway-l)" stroke="var(--pathway)"/>
+    <text x="140" y="326" class="st" text-anchor="middle">REVENUE</text>
+    <text x="140" y="345" class="sd" text-anchor="middle">A service · B material</text>
+    <text x="140" y="359" class="sd" text-anchor="middle">C organic · D energy</text>
+    <text x="140" y="373" class="sd" text-anchor="middle">E regulatory</text>
+
+    <rect x="380" y="300" width="200" height="86" class="s" fill="var(--output-l)" stroke="var(--output)"/>
+    <text x="480" y="326" class="st" text-anchor="middle">CAPEX</text>
+    <text x="480" y="345" class="sd" text-anchor="middle">items + contingency</text>
+    <text x="480" y="359" class="sd" text-anchor="middle">− subsidy</text>
+    <text x="480" y="373" class="sd" text-anchor="middle">= net CAPEX</text>
+
+    <rect x="720" y="300" width="200" height="86" class="s" fill="var(--output-l)" stroke="var(--output)"/>
+    <text x="820" y="326" class="st" text-anchor="middle">OPEX</text>
+    <text x="820" y="345" class="sd" text-anchor="middle">collection, MRF,</text>
+    <text x="820" y="359" class="sd" text-anchor="middle">compost, biogas,</text>
+    <text x="820" y="373" class="sd" text-anchor="middle">admin, IEC</text>
+
+    <!-- Cashflow -->
+    <rect x="300" y="470" width="360" height="86" class="s" fill="var(--agg-l)" stroke="var(--agg)"/>
+    <text x="480" y="496" class="st" text-anchor="middle">CASHFLOW 10Y</text>
+    <text x="480" y="516" class="sd" text-anchor="middle">Year 0: −net CAPEX</text>
+    <text x="480" y="530" class="sd" text-anchor="middle">Yr 1–10: revenue×ramp×escalation − OPEX×inflation</text>
+    <text x="480" y="544" class="sd" text-anchor="middle">→ NPV · IRR · payback</text>
+
+    <!-- Scenarios (side) -->
+    <rect x="700" y="470" width="220" height="86" class="s" fill="var(--input-l)" stroke="var(--input)"/>
+    <text x="810" y="496" class="st" text-anchor="middle">SCENARIOS</text>
+    <text x="810" y="516" class="sd" text-anchor="middle">Downside / Base / Upside</text>
+    <text x="810" y="530" class="sd" text-anchor="middle">own drivers, reconciles</text>
+    <text x="810" y="544" class="sd" text-anchor="middle">to Base = main model</text>
+
+    <!-- Dashboard -->
+    <rect x="330" y="632" width="300" height="72" class="s" fill="var(--ink)" stroke="var(--ink)"/>
+    <text x="480" y="662" class="st" text-anchor="middle" fill="#EAF0EC">DASHBOARD</text>
+    <text x="480" y="683" class="sd" text-anchor="middle" fill="#B9C9C0">headline KPIs · cost-recovery 209%</text>
+
+    <!-- flows -->
+    <path class="fl" d="M400,102 C300,130 200,130 180,158" marker-end="url(#ar2)"/>
+    <text x="250" y="128" class="lbl">generation, %split</text>
+    <path class="fl" d="M480,102 L480,298" marker-end="url(#ar2)"/>
+    <text x="488" y="150" class="lbl">CAPEX inputs</text>
+    <path class="fl" d="M560,102 C740,150 820,150 820,298" marker-end="url(#ar2)"/>
+    <text x="700" y="150" class="lbl">OPEX inputs</text>
+    <path class="fl" d="M420,102 C200,150 140,220 140,298" marker-end="url(#ar2)"/>
+    <text x="150" y="270" class="lbl">prices</text>
+
+    <path class="fl" d="M180,230 L140,298" marker-end="url(#ar2)"/>
+    <text x="120" y="270" class="lbl">tonnage</text>
+
+    <path class="fl" d="M140,386 C140,430 380,440 400,468" marker-end="url(#ar2)"/>
+    <path class="fl" d="M480,386 L480,468" marker-end="url(#ar2)"/>
+    <path class="fl" d="M820,386 C820,430 620,440 600,468" marker-end="url(#ar2)"/>
+
+    <path class="fl" d="M480,556 L480,630" marker-end="url(#ar2)"/>
+    <path class="fl" d="M760,556 C700,600 620,600 600,632" marker-end="url(#ar2)" stroke-dasharray="4 3"/>
+  </svg>
+  </div>
+
+  <div class="legend">
+    <span><i style="background:var(--input)"></i>Input sheet</span>
+    <span><i style="background:var(--derived)"></i>Physical model</span>
+    <span><i style="background:var(--pathway)"></i>Revenue</span>
+    <span><i style="background:var(--output)"></i>Cost</span>
+    <span><i style="background:var(--agg)"></i>Cashflow engine</span>
+    <span><i style="background:var(--ink)"></i>Summary</span>
+  </div>
+</div></section>
+
+<section id="fin-vars"><div class="wrap">
+  <h3>Financial model — key variables</h3>
+  <table>
+    <tr><th>Variable (Assumptions)</th><th>Base value</th><th>Drives</th></tr>
+    <tr><td>Waste generation</td><td>15 TPD</td><td>All tonnage in Waste Profile</td></tr>
+    <tr><td>Organic fraction</td><td>50%</td><td>Compost + biogas volumes</td></tr>
+    <tr><td>Collection coverage (ramp)</td><td>68% → 97%</td><td>How much waste is captured</td></tr>
+    <tr><td>Segregation effectiveness (ramp)</td><td>35% → 90%</td><td>Recovery quality across all streams</td></tr>
+    <tr><td>Years to mature</td><td>5</td><td>The ramp curve length</td></tr>
+    <tr><td>Recovery rate per material</td><td>45–88%</td><td>Sellable fraction at MRF</td></tr>
+    <tr><td>Compost yield</td><td>30%</td><td>Compost tonnage from organics</td></tr>
+    <tr><td>Biogas yield</td><td>80 m³/t</td><td>Energy revenue</td></tr>
+    <tr><td>User fee + collection efficiency</td><td>₹70/mo · 75%</td><td>Service revenue</td></tr>
+    <tr><td>Capital subsidy</td><td>35%</td><td>Net CAPEX the TMC funds</td></tr>
+    <tr><td>Discount rate</td><td>10%</td><td>NPV</td></tr>
+    <tr><td>Cost inflation / revenue escalation</td><td>5% / 4%</td><td>10-year trajectory (costs rise faster)</td></tr>
+    <tr><td>Ramp factor (Yr 1–5)</td><td>0.2 → 1.0</td><td>Early-year revenue realism</td></tr>
+  </table>
+</div></section>
+
+<section id="fin-formulas"><div class="wrap">
+  <h3>Financial model — formula walkthrough</h3>
+
+  <h4>1 · Waste Profile — generated to recovered</h4>
+  <p class="lead">Each material's generated tonnage is total waste × its % share; recovered is that × its recovery rate; annualised by operating days.</p>
+  <div class="formula">
+Generated(TPD)  = totalWaste × %share<br>
+Recovered(TPD)  = Generated × recovery%<br>
+Recovered(t/yr) = Recovered(TPD) × operatingDays<br>
+diversionRate   = ΣRecovered ÷ ΣGenerated
+  </div>
+
+  <h4>2 · Revenue — five stacked groups</h4>
+  <p class="lead">Total revenue is the sum of five independent groups. Material and energy scale with recovered tonnage; service scales with households; regulatory is conditional on registration.</p>
+  <div class="formula">
+A Service  = hh × fee × 12 × collectionEff ÷ 100000  + commercial + ads<br>
+B Material = Σ (recovered_t/yr[k] × scrapRate[k] × 1000) ÷ 100000<br>
+C Organic  = compost_t/yr × (price + MDA_subsidy) ÷ 100000<br>
+D Energy   = biogas volume × LPG-equiv × value<br>
+E Regulatory = plastic_t/yr × EPR_rate  + carbon<br>
+<span class="k">TOTAL</span> = A + B + C + D + E   <span class="c">// ₹205.1 L/yr at base</span>
+  </div>
+
+  <h4>3 · CAPEX — gross to net</h4>
+  <div class="formula">
+Gross CAPEX = Σ(items) + contingency<br>
+Net CAPEX   = Gross × (1 − subsidy%)    <span class="c">// ₹253.8 L — what the TMC votes on</span>
+  </div>
+
+  <h4>4 · OPEX</h4>
+  <div class="formula">
+OPEX(Yr1) = collection + MRF + compost + biogasO&amp;M + admin + IEC   <span class="c">// ₹98 L</span>
+  </div>
+
+  <h4>5 · Cashflow — the engine</h4>
+  <p class="lead">Year 0 is the capital outflow. Each later year grows revenue by the ramp factor and escalation, subtracts OPEX inflated separately, and accumulates. The ramp is what stops the model assuming day-one perfection.</p>
+  <div class="formula">
+Year 0:   netCF = −netCAPEX<br>
+Year n:   revenue_n = ΣgroupRevenue × ramp[n] × (1+escalation)^(n−1)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;opex_n    = OPEX × (1+inflation)^(n−1)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;netCF_n   = revenue_n − opex_n<br>
+cumulative_n = cumulative_(n−1) + netCF_n
+  </div>
+
+  <h4>6 · Return metrics</h4>
+  <div class="formula">
+NPV     = netCF₀ + NPV(discountRate, netCF₁…₁₀)   <span class="c">// ₹131.4 L</span><br>
+IRR     = IRR(netCF₀…₁₀)                           <span class="c">// 16.1%</span><br>
+Payback = first year cumulative ≥ 0                <span class="c">// year 6</span><br>
+Cost recovery = grossRevenue ÷ OPEX               <span class="c">// 209%</span>
+  </div>
+
+  <div class="note"><strong>Why the design matters:</strong> because every formula ultimately references Assumptions, the model is fully traceable — any output can be walked back to the input that produced it. That is exactly what an auditor or funding agency checks. The Scenarios sheet exploits this: it carries its own copy of the drivers so Downside/Base/Upside can be shown side-by-side without disturbing the main model, and its Base column is calibrated to reconcile to the rupee with the Dashboard.</div>
+</div></section>
+
+<footer><div class="wrap">
+  Model Logic &amp; Formula Reference · companion to <span class="mono">kushalnagar_waste_simulator.html</span> and <span class="mono">Kushalnagar_SWM_Financial_Model.xlsx</span> · July 2026.<br>
+  Coefficients and prices are indicative planning values and must be verified against ward-level survey data before use in tender or budget documents.
+</div></footer>
+
+</body>
+</html>

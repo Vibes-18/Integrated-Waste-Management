@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kushalnagar Waste Management Simulator</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Montserrat:wght@600;700;800&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green:   #1B6B3A;
+    --green-m: #2E9B55;
+    --green-l: #D6F0E0;
+    --green-xl:#EAF8F0;
+    --amber:   #9B6B00;
+    --amber-m: #F0A500;
+    --amber-l: #FFF3CC;
+    --red:     #B52B2B;
+    --red-l:   #FDE8E8;
+    --blue:    #1B4D8C;
+    --blue-m:  #2D72C8;
+    --blue-l:  #E0ECFF;
+    --teal:    #0E6B6B;
+    --teal-l:  #D4F2F2;
+    --ink:     #111814;
+    --ink-2:   #3A3F3C;
+    --ink-3:   #6B706D;
+    --ink-4:   #A8AEA9;
+    --surface: #F5F7F6;
+    --white:   #FFFFFF;
+    --border:  #D8DED9;
+    --card-r:  10px;
+    --radius:  6px;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--surface);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--green);
+    color: white;
+    padding: 28px 48px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+  }
+  .header-left h1 {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 26px;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+  .header-left .sub {
+    font-size: 13px;
+    font-weight: 300;
+    opacity: 0.75;
+    letter-spacing: 0.3px;
+  }
+  .header-badge {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 4px;
+    padding: 8px 14px;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 11px;
+    text-align: right;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+  .header-badge strong { display: block; font-size: 13px; }
+
+  /* ── LAYOUT ── */
+  .main {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 0;
+    min-height: calc(100vh - 100px);
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    background: var(--white);
+    border-right: 1px solid var(--border);
+    padding: 24px 20px;
+    overflow-y: auto;
+  }
+
+  .sidebar-section {
+    margin-bottom: 28px;
+  }
+  .sidebar-section h3 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Population slider */
+  .slider-group {
+    margin-bottom: 16px;
+  }
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+  }
+  .slider-label span { font-size: 13px; color: var(--ink-2); }
+  .slider-label strong { font-family: 'Roboto Mono', monospace; font-size: 13px; color: var(--green); }
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 4px;
+    background: #D0D8D1;
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--green);
+    cursor: pointer;
+    border: 2px solid white;
+    box-shadow: 0 0 0 2px var(--green);
+  }
+
+  /* Feature toggles */
+  .feature-card {
+    border: 1.5px solid var(--border);
+    border-radius: var(--card-r);
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    position: relative;
+    background: var(--white);
+  }
+  .feature-card:hover { border-color: var(--green-m); background: var(--green-xl); }
+  .feature-card.active {
+    border-color: var(--green-m);
+    background: var(--green-xl);
+  }
+  .feature-card.active::after {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--green-m);
+    border-radius: 10px 0 0 10px;
+  }
+  .feature-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  .feature-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .feature-icon {
+    width: 22px; height: 22px;
+    border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    background: var(--green-l);
+    color: var(--green);
+    flex-shrink: 0;
+  }
+  .feature-card.active .feature-icon { background: var(--green); color: white; }
+  .toggle {
+    width: 32px; height: 18px;
+    border-radius: 9px;
+    background: #C8CEC9;
+    position: relative;
+    transition: background 0.18s;
+    flex-shrink: 0;
+  }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: white;
+    top: 3px; left: 3px;
+    transition: transform 0.18s;
+  }
+  .feature-card.active .toggle { background: var(--green-m); }
+  .feature-card.active .toggle::after { transform: translateX(14px); }
+  .feature-desc { font-size: 11px; color: var(--ink-3); line-height: 1.4; }
+  .feature-impact {
+    margin-top: 6px;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 10px;
+    color: var(--green);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .feature-card.active .feature-impact { opacity: 1; }
+
+  /* Scenario presets */
+  .preset-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .preset-btn {
+    border: 1.5px solid var(--border);
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 7px 6px;
+    font-size: 11px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    color: var(--ink-2);
+    transition: all 0.15s;
+    line-height: 1.2;
+  }
+  .preset-btn:hover { background: var(--green-xl); border-color: var(--green-m); color: var(--green); }
+  .preset-btn.preset-base { border-color: var(--red); color: var(--red); background: var(--red-l); }
+  .preset-btn.preset-mid  { border-color: var(--amber); color: var(--amber); background: var(--amber-l); }
+  .preset-btn.preset-high { border-color: var(--green); color: var(--green); background: var(--green-xl); }
+
+  /* ── MAIN PANEL ── */
+  .panel {
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* KPI row */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .kpi-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--card-r);
+    padding: 16px 16px 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .kpi-card.green::before  { background: var(--green-m); }
+  .kpi-card.amber::before  { background: var(--amber-m); }
+  .kpi-card.blue::before   { background: var(--blue-m); }
+  .kpi-card.teal::before   { background: var(--teal); }
+  .kpi-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 8px;
+  }
+  .kpi-value {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.5px;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 4px;
+    transition: color 0.3s;
+  }
+  .kpi-card.green .kpi-value  { color: var(--green); }
+  .kpi-card.amber .kpi-value  { color: var(--amber); }
+  .kpi-card.blue .kpi-value   { color: var(--blue); }
+  .kpi-card.teal .kpi-value   { color: var(--teal); }
+  .kpi-sub { font-size: 11px; color: var(--ink-3); }
+  .kpi-delta {
+    position: absolute;
+    top: 14px; right: 12px;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-weight: 500;
+  }
+  .kpi-delta.up   { background: var(--green-l); color: var(--green); }
+  .kpi-delta.down { background: var(--red-l);   color: var(--red);   }
+  .kpi-delta.neu  { background: #EEF0EE;         color: var(--ink-3); }
+
+  /* Charts grid */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .chart-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--card-r);
+    padding: 18px 20px 16px;
+  }
+  .chart-card.wide { grid-column: 1 / -1; }
+  .chart-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-2);
+    letter-spacing: 0.3px;
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .chart-sub { font-size: 11px; color: var(--ink-4); margin-bottom: 14px; }
+
+  /* Outcome table */
+  .outcome-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--card-r);
+    overflow: hidden;
+  }
+  .outcome-header {
+    background: var(--ink);
+    color: white;
+    padding: 12px 18px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .outcome-header .scenario-name {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 11px;
+    font-weight: 400;
+    opacity: 0.7;
+    background: rgba(255,255,255,0.1);
+    padding: 3px 10px;
+    border-radius: 3px;
+  }
+  .outcome-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .outcome-table th {
+    background: var(--surface);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    padding: 9px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .outcome-table td {
+    padding: 9px 14px;
+    font-size: 12px;
+    border-bottom: 0.5px solid var(--border);
+    vertical-align: middle;
+  }
+  .outcome-table tr:last-child td { border-bottom: none; }
+  .outcome-table tr:hover td { background: var(--green-xl); }
+  .bar-cell { width: 160px; }
+  .mini-bar {
+    height: 6px;
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+  .val-mono { font-family: 'Roboto Mono', monospace; font-size: 12px; font-weight: 500; }
+  .badge-sm {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-weight: 500;
+  }
+  .badge-green { background: var(--green-l); color: var(--green); }
+  .badge-amber { background: var(--amber-l); color: var(--amber); }
+  .badge-red   { background: var(--red-l);   color: var(--red);   }
+  .badge-blue  { background: var(--blue-l);  color: var(--blue);  }
+
+  /* Legend row for chart */
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--ink-2);
+  }
+  .legend-dot {
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  /* Footer */
+  .footer {
+    background: var(--ink);
+    color: rgba(255,255,255,0.45);
+    font-size: 10px;
+    font-family: 'Roboto Mono', monospace;
+    padding: 10px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Animate KPI values */
+  .kpi-value { animation: fadeIn 0.35s ease; }
+  @keyframes fadeIn { from { opacity: 0.4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; }
+    .kpi-row { grid-template-columns: 1fr 1fr; }
+    .charts-grid { grid-template-columns: 1fr; }
+    .header { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <h1>🌿 Kushalnagar Waste Management<br>Interactive Model Simulator</h1>
+    <p class="sub">Municipal Decision Support Tool · Kodagu District, Karnataka</p>
+  </div>
+  <div class="header-badge">
+    <strong id="hdr-scenario">Baseline Scenario</strong>
+    Daily waste: <span id="hdr-waste">—</span><br>
+    Diversion rate: <span id="hdr-divert">—</span><br>
+    Net landfill load: <span id="hdr-landfill">—</span>
+  </div>
+</header>
+
+<div class="main">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <div class="sidebar-section">
+      <h3>Scenario Presets</h3>
+      <div class="preset-row">
+        <button class="preset-btn preset-base" onclick="applyPreset('baseline')">Baseline<br><small>No change</small></button>
+        <button class="preset-btn preset-mid"  onclick="applyPreset('moderate')">Moderate<br><small>3 features</small></button>
+        <button class="preset-btn preset-high" onclick="applyPreset('advanced')">Advanced<br><small>All features</small></button>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <h3>Population Parameters</h3>
+      <div class="slider-group">
+        <div class="slider-label"><span>Population (households)</span><strong id="lbl-hh">12,500</strong></div>
+        <input type="range" id="sl-hh" min="5000" max="30000" step="500" value="12500" oninput="update()">
+      </div>
+      <div class="slider-group">
+        <div class="slider-label"><span>Waste per household (kg/day)</span><strong id="lbl-kg">1.2</strong></div>
+        <input type="range" id="sl-kg" min="0.5" max="3.0" step="0.1" value="1.2" oninput="update()">
+      </div>
+      <div class="slider-group">
+        <div class="slider-label"><span>Organic fraction (%)</span><strong id="lbl-org">62%</strong></div>
+        <input type="range" id="sl-org" min="40" max="80" step="1" value="62" oninput="update()">
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <h3>Dry Waste Composition</h3>
+      <div style="font-size:11px;color:var(--ink-3);margin-bottom:12px;line-height:1.5;">Sub-fractions of the dry stream. Values auto-normalise to 100%. Remainder = inert/other.</div>
+
+      <div class="slider-group">
+        <div class="slider-label">
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:2px;background:#1565C0;display:inline-block"></span>Plastic</span>
+          <strong id="lbl-plastic">42%</strong>
+        </div>
+        <input type="range" id="sl-plastic" min="10" max="65" step="1" value="42" oninput="update()">
+      </div>
+      <div class="slider-group">
+        <div class="slider-label">
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:2px;background:#5D4037;display:inline-block"></span>Paper / Cardboard</span>
+          <strong id="lbl-paper">28%</strong>
+        </div>
+        <input type="range" id="sl-paper" min="5" max="50" step="1" value="28" oninput="update()">
+      </div>
+      <div class="slider-group">
+        <div class="slider-label">
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:2px;background:#B0BEC5;display:inline-block"></span>Metal / Tin</span>
+          <strong id="lbl-metal">8%</strong>
+        </div>
+        <input type="range" id="sl-metal" min="1" max="20" step="1" value="8" oninput="update()">
+      </div>
+      <div class="slider-group">
+        <div class="slider-label">
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:2px;background:#4DD0E1;display:inline-block"></span>Glass</span>
+          <strong id="lbl-glass">7%</strong>
+        </div>
+        <input type="range" id="sl-glass" min="1" max="20" step="1" value="7" oninput="update()">
+      </div>
+      <div class="slider-group">
+        <div class="slider-label">
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:2px;background:#AB47BC;display:inline-block"></span>E-waste</span>
+          <strong id="lbl-ewaste">3%</strong>
+        </div>
+        <input type="range" id="sl-ewaste" min="0" max="10" step="1" value="3" oninput="update()">
+      </div>
+      <div class="slider-group">
+        <div class="slider-label">
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:2px;background:#EF9A9A;display:inline-block"></span>Textiles</span>
+          <strong id="lbl-textile">5%</strong>
+        </div>
+        <input type="range" id="sl-textile" min="0" max="15" step="1" value="5" oninput="update()">
+      </div>
+
+      <div style="background:var(--surface);border-radius:6px;padding:8px 10px;margin-top:4px;">
+        <div style="font-size:10px;color:var(--ink-3);margin-bottom:6px;font-weight:600;letter-spacing:0.5px;">NORMALISED TOTALS</div>
+        <div id="dry-norm-bar" style="height:10px;border-radius:4px;overflow:hidden;display:flex;margin-bottom:6px;"></div>
+        <div style="font-size:10px;color:var(--ink-3);">Inert/other: <strong id="lbl-inert" style="color:var(--ink-2)">7%</strong> · Total dry: <strong id="lbl-drytpd" style="color:var(--blue-m)">—</strong></div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <h3>Scrap Market Rates (₹/kg)</h3>
+      <div style="font-size:11px;color:var(--ink-3);margin-bottom:12px;line-height:1.5;">Adjust to local Kushalnagar scrap dealer rates. Directly affects revenue projection.</div>
+
+      <div class="dry-rate-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="rate-input-group">
+          <label style="font-size:10px;color:var(--ink-3);display:block;margin-bottom:3px;">♻️ Plastic (₹/kg)</label>
+          <input type="number" id="rate-plastic" value="8" min="1" max="30" step="0.5" oninput="update()" style="width:100%;padding:5px 8px;font-size:13px;font-family:'Roboto Mono',monospace;border:1px solid var(--border);border-radius:5px;color:var(--ink);background:var(--white);">
+        </div>
+        <div class="rate-input-group">
+          <label style="font-size:10px;color:var(--ink-3);display:block;margin-bottom:3px;">📄 Paper (₹/kg)</label>
+          <input type="number" id="rate-paper" value="5" min="1" max="20" step="0.5" oninput="update()" style="width:100%;padding:5px 8px;font-size:13px;font-family:'Roboto Mono',monospace;border:1px solid var(--border);border-radius:5px;color:var(--ink);background:var(--white);">
+        </div>
+        <div class="rate-input-group">
+          <label style="font-size:10px;color:var(--ink-3);display:block;margin-bottom:3px;">🔩 Metal (₹/kg)</label>
+          <input type="number" id="rate-metal" value="35" min="5" max="120" step="1" oninput="update()" style="width:100%;padding:5px 8px;font-size:13px;font-family:'Roboto Mono',monospace;border:1px solid var(--border);border-radius:5px;color:var(--ink);background:var(--white);">
+        </div>
+        <div class="rate-input-group">
+          <label style="font-size:10px;color:var(--ink-3);display:block;margin-bottom:3px;">🪟 Glass (₹/kg)</label>
+          <input type="number" id="rate-glass" value="2" min="0.5" max="10" step="0.5" oninput="update()" style="width:100%;padding:5px 8px;font-size:13px;font-family:'Roboto Mono',monospace;border:1px solid var(--border);border-radius:5px;color:var(--ink);background:var(--white);">
+        </div>
+        <div class="rate-input-group">
+          <label style="font-size:10px;color:var(--ink-3);display:block;margin-bottom:3px;">💻 E-waste (₹/kg)</label>
+          <input type="number" id="rate-ewaste" value="55" min="10" max="200" step="5" oninput="update()" style="width:100%;padding:5px 8px;font-size:13px;font-family:'Roboto Mono',monospace;border:1px solid var(--border);border-radius:5px;color:var(--ink);background:var(--white);">
+        </div>
+        <div class="rate-input-group">
+          <label style="font-size:10px;color:var(--ink-3);display:block;margin-bottom:3px;">🧵 Textile (₹/kg)</label>
+          <input type="number" id="rate-textile" value="3" min="0.5" max="15" step="0.5" oninput="update()" style="width:100%;padding:5px 8px;font-size:13px;font-family:'Roboto Mono',monospace;border:1px solid var(--border);border-radius:5px;color:var(--ink);background:var(--white);">
+        </div>
+      </div>
+
+      <div style="background:var(--blue-l);border-radius:6px;padding:8px 10px;margin-top:10px;">
+        <div style="font-size:10px;color:var(--blue);font-weight:600;letter-spacing:0.5px;margin-bottom:2px;">PROJECTED SCRAP REVENUE</div>
+        <div style="font-family:'Roboto Mono',monospace;font-size:14px;color:var(--blue);font-weight:500;" id="scrap-rev-display">₹ — L/yr</div>
+        <div style="font-size:10px;color:var(--ink-3);margin-top:2px;">If recycling feature is active</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <h3>Waste Management Features</h3>
+
+      <div class="feature-card" id="fc-segregation" onclick="toggleFeature('segregation')">
+        <div class="feature-header">
+          <div class="feature-name"><div class="feature-icon">🗂️</div> Source Segregation</div>
+          <div class="toggle"></div>
+        </div>
+        <div class="feature-desc">Separate wet/dry at household level. Prerequisite for all downstream processing.</div>
+        <div class="feature-impact">↑ Collection efficiency +35%</div>
+      </div>
+
+      <div class="feature-card" id="fc-composting" onclick="toggleFeature('composting')">
+        <div class="feature-header">
+          <div class="feature-name"><div class="feature-icon">🌱</div> Community Composting</div>
+          <div class="toggle"></div>
+        </div>
+        <div class="feature-desc">Decentralised composting units in 4 wards. Processes wet organic fraction.</div>
+        <div class="feature-impact">↑ Diverts ~40% of organics · Compost revenue</div>
+      </div>
+
+      <div class="feature-card" id="fc-biogas" onclick="toggleFeature('biogas')">
+        <div class="feature-header">
+          <div class="feature-name"><div class="feature-icon">⚡</div> Biogas Plant</div>
+          <div class="toggle"></div>
+        </div>
+        <div class="feature-desc">Centralised biogas digester for bulk organics. Generates cooking gas + electricity.</div>
+        <div class="feature-impact">↑ Organic diversion 30% · Energy revenue</div>
+      </div>
+
+      <div class="feature-card" id="fc-recycling" onclick="toggleFeature('recycling')">
+        <div class="feature-header">
+          <div class="feature-name"><div class="feature-icon">♻️</div> Dry Waste Recycling</div>
+          <div class="toggle"></div>
+        </div>
+        <div class="feature-desc">MRF centre + ragpicker integration for plastics, paper, metals, glass.</div>
+        <div class="feature-impact">↑ Dry waste diversion 65%</div>
+      </div>
+
+      <div class="feature-card" id="fc-swm" onclick="toggleFeature('swm')">
+        <div class="feature-header">
+          <div class="feature-name"><div class="feature-icon">🚛</div> Door-to-door Collection</div>
+          <div class="toggle"></div>
+        </div>
+        <div class="feature-desc">100% door-to-door with GPS-tracked vehicles and QR-coded households.</div>
+        <div class="feature-impact">↑ Coverage 95% · Reduces open dumping</div>
+      </div>
+
+      <div class="feature-card" id="fc-levy" onclick="toggleFeature('levy')">
+        <div class="feature-header">
+          <div class="feature-name"><div class="feature-icon">💰</div> User Fee / Green Levy</div>
+          <div class="toggle"></div>
+        </div>
+        <div class="feature-desc">Monthly household fee of ₹60–80. Funds operations + creates circular incentive.</div>
+        <div class="feature-impact">↑ ₹9L+/mo revenue · Program sustainability</div>
+      </div>
+
+      <div class="feature-card" id="fc-iot" onclick="toggleFeature('iot')">
+        <div class="feature-header">
+          <div class="feature-name"><div class="feature-icon">📡</div> Smart Bins / IoT Sensors</div>
+          <div class="toggle"></div>
+        </div>
+        <div class="feature-desc">Fill-level sensors on community bins. Optimises collection routes by 30%.</div>
+        <div class="feature-impact">↑ Cost saving ₹2.4L/yr · Route efficiency</div>
+      </div>
+
+      <div class="feature-card" id="fc-rdf" onclick="toggleFeature('rdf')">
+        <div class="feature-header">
+          <div class="feature-name"><div class="feature-icon">🔥</div> RDF / Co-processing</div>
+          <div class="toggle"></div>
+        </div>
+        <div class="feature-desc">Refuse-derived fuel from residual non-recyclable plastics. Sent to cement kilns.</div>
+        <div class="feature-impact">↑ Residual diversion 50%</div>
+      </div>
+
+    </div>
+
+  </aside>
+
+  <!-- MAIN PANEL -->
+  <main class="panel">
+
+    <!-- KPIs -->
+    <div class="kpi-row">
+      <div class="kpi-card green">
+        <div class="kpi-label">Diversion Rate</div>
+        <div class="kpi-value" id="kpi-divert">0%</div>
+        <div class="kpi-sub">Waste kept from landfill</div>
+        <div class="kpi-delta neu" id="kdelta-divert">—</div>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-label">Landfill Load</div>
+        <div class="kpi-value" id="kpi-landfill">0 t</div>
+        <div class="kpi-sub">Tonnes/day to landfill</div>
+        <div class="kpi-delta neu" id="kdelta-landfill">—</div>
+      </div>
+      <div class="kpi-card blue">
+        <div class="kpi-label">CO₂ Avoided</div>
+        <div class="kpi-value" id="kpi-co2">0 t</div>
+        <div class="kpi-sub">Tonnes CO₂/year</div>
+        <div class="kpi-delta neu" id="kdelta-co2">—</div>
+      </div>
+      <div class="kpi-card teal">
+        <div class="kpi-label">Net Revenue</div>
+        <div class="kpi-value" id="kpi-rev">₹0</div>
+        <div class="kpi-sub">Lakhs/year net benefit</div>
+        <div class="kpi-delta neu" id="kdelta-rev">—</div>
+      </div>
+    </div>
+
+    <!-- Charts row 1 -->
+    <div class="charts-grid">
+
+      <div class="chart-card">
+        <div class="chart-title">
+          Waste Stream Breakdown
+          <span style="font-size:10px;color:var(--ink-4);font-weight:400">Tonnes/day</span>
+        </div>
+        <div class="chart-sub">Where each fraction ends up</div>
+        <div class="legend-row" id="legend-stream"></div>
+        <div style="position:relative;height:220px">
+          <canvas id="chartStream" role="img" aria-label="Waste stream breakdown by category"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">
+          Diversion by Pathway
+          <span style="font-size:10px;color:var(--ink-4);font-weight:400">% contribution</span>
+        </div>
+        <div class="chart-sub">Which interventions contribute most</div>
+        <div class="legend-row" id="legend-pathway"></div>
+        <div style="position:relative;height:220px">
+          <canvas id="chartPathway" role="img" aria-label="Diversion contribution by pathway"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">
+          Dry Waste Sub-fractions
+          <span style="font-size:10px;color:var(--ink-4);font-weight:400">kg/day by material</span>
+        </div>
+        <div class="chart-sub">Recoverable vs. residual per material type</div>
+        <div class="legend-row" id="legend-dry"></div>
+        <div style="position:relative;height:220px">
+          <canvas id="chartDry" role="img" aria-label="Dry waste breakdown by material type showing recoverable vs residual"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">
+          Scrap Revenue by Material
+          <span style="font-size:10px;color:var(--ink-4);font-weight:400">₹ Lakhs/year</span>
+        </div>
+        <div class="chart-sub">Revenue potential when recycling is active</div>
+        <div class="legend-row" id="legend-scrap"></div>
+        <div style="position:relative;height:220px">
+          <canvas id="chartScrap" role="img" aria-label="Projected scrap revenue by material type in lakhs per year"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card wide">
+        <div class="chart-title">
+          Year-on-Year Projection
+          <span style="font-size:10px;color:var(--ink-4);font-weight:400">5-year outlook with current features active</span>
+        </div>
+        <div class="chart-sub">Landfill load vs. waste diverted (tonnes/day)</div>
+        <div class="legend-row">
+          <div class="legend-item"><div class="legend-dot" style="background:#1B6B3A"></div>Diverted</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#F0A500"></div>Landfill</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#C8CEC9;border:1px dashed #999"></div>Total generated</div>
+        </div>
+        <div style="position:relative;height:200px">
+          <canvas id="chartTimeline" role="img" aria-label="5-year landfill vs diversion projection"></canvas>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Outcome table -->
+    <div class="outcome-card">
+      <div class="outcome-header">
+        Scenario Outcome Detail
+        <span class="scenario-name" id="tbl-scenario-name">Baseline</span>
+      </div>
+      <table class="outcome-table">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Value</th>
+            <th>Benchmark</th>
+            <th>Status</th>
+            <th style="min-width:160px">Progress</th>
+          </tr>
+        </thead>
+        <tbody id="outcome-tbody"></tbody>
+      </table>
+    </div>
+
+  </main>
+</div>
+
+<footer class="footer">
+  <span>Kushalnagar Town Panchayat · Waste Management Model Simulator v1.0 · Kodagu District, Karnataka</span>
+  <span>Data based on SWM Rules 2016 · CPCB Guidelines · Local survey estimates</span>
+</footer>
+
+<script>
+// ── STATE ──
+const features = { segregation: false, composting: false, biogas: false, recycling: false, swm: false, levy: false, iot: false, rdf: false };
+let chartStream, chartPathway, chartTimeline, chartDry, chartScrap;
+
+// ── BASELINE constants ──
+const BASELINE_DIVERT   = 5;    // %
+const BASELINE_CO2      = 120;  // t/yr
+const BASELINE_REV      = -6;   // L/yr (cost, no revenue)
+
+function toggleFeature(name) {
+  features[name] = !features[name];
+  document.getElementById('fc-' + name).classList.toggle('active', features[name]);
+  update();
+}
+
+function applyPreset(p) {
+  for (const k in features) features[k] = false;
+  document.querySelectorAll('.feature-card').forEach(c => c.classList.remove('active'));
+  if (p === 'moderate') {
+    ['segregation','composting','recycling'].forEach(f => { features[f]=true; document.getElementById('fc-'+f).classList.add('active'); });
+  } else if (p === 'advanced') {
+    for (const k in features) { features[k]=true; document.getElementById('fc-'+k).classList.add('active'); }
+  }
+  update();
+}
+
+function formatNum(n, dec=1) { return Number(n).toFixed(dec); }
+
+function getDryFractions() {
+  const raw = {
+    plastic: parseInt(document.getElementById('sl-plastic').value),
+    paper:   parseInt(document.getElementById('sl-paper').value),
+    metal:   parseInt(document.getElementById('sl-metal').value),
+    glass:   parseInt(document.getElementById('sl-glass').value),
+    ewaste:  parseInt(document.getElementById('sl-ewaste').value),
+    textile: parseInt(document.getElementById('sl-textile').value)
+  };
+  const sum = Object.values(raw).reduce((a,b)=>a+b,0);
+  const norm = {};
+  for (const k in raw) norm[k] = raw[k] / Math.max(sum, 1);
+  const inert = Math.max(0, 1 - sum / 100);
+  return { raw, norm, sum, inert };
+}
+
+function getScrapRates() {
+  return {
+    plastic: parseFloat(document.getElementById('rate-plastic').value) || 8,
+    paper:   parseFloat(document.getElementById('rate-paper').value)   || 5,
+    metal:   parseFloat(document.getElementById('rate-metal').value)   || 35,
+    glass:   parseFloat(document.getElementById('rate-glass').value)   || 2,
+    ewaste:  parseFloat(document.getElementById('rate-ewaste').value)  || 55,
+    textile: parseFloat(document.getElementById('rate-textile').value) || 3
+  };
+}
+
+// Recovery efficiency per material at MRF (when recycling active + segregation multiplier)
+const MAT_RECOVERY = { plastic: 0.62, paper: 0.72, metal: 0.88, glass: 0.55, ewaste: 0.80, textile: 0.45 };
+
+function compute() {
+  const hh     = parseInt(document.getElementById('sl-hh').value);
+  const kg     = parseFloat(document.getElementById('sl-kg').value);
+  const orgPct = parseInt(document.getElementById('sl-org').value) / 100;
+
+  const totalTPD   = hh * kg / 1000;
+  const organicTPD = totalTPD * orgPct;
+  const dryTotalTPD = totalTPD * (1 - orgPct);
+
+  const { norm, sum, inert } = getDryFractions();
+  const rates  = getScrapRates();
+
+  // Sub-fraction tonnes/day
+  const matTPD = {};
+  for (const k in norm) matTPD[k] = dryTotalTPD * norm[k] * (sum / 100);
+  const inertTPD = dryTotalTPD * inert;
+  const dryTPD   = dryTotalTPD * (sum / 100); // actionable dry (excl inert)
+
+  // Coverage & segregation multipliers
+  const coverage = features.swm        ? 0.97 : 0.68;
+  const segEff   = features.segregation ? 1.00 : 0.55;
+  const collectedTPD = totalTPD * coverage;
+
+  // Organic diversion
+  let orgDiverted = 0;
+  if (features.composting) orgDiverted += organicTPD * segEff * 0.42;
+  if (features.biogas)     orgDiverted += organicTPD * segEff * 0.32;
+  orgDiverted = Math.min(orgDiverted, organicTPD * segEff * 0.90);
+
+  // Per-material dry diversion & revenue
+  const matDiverted = {};
+  const matRevLakh  = {};
+  let dryDiverted   = 0;
+  let scrapRevLakh  = 0;
+
+  for (const k in matTPD) {
+    const effRecovery = features.recycling ? MAT_RECOVERY[k] * segEff : 0;
+    matDiverted[k]    = matTPD[k] * effRecovery;
+    const revRs       = matDiverted[k] * 1000 * rates[k] * 365; // tonnes→kg * rate * days
+    matRevLakh[k]     = revRs / 100000;
+    dryDiverted      += matDiverted[k];
+    scrapRevLakh     += matRevLakh[k];
+  }
+
+  // Residual / RDF
+  const residualTPD = Math.max(0, collectedTPD - orgDiverted - dryDiverted);
+  let rdfDiverted   = 0;
+  if (features.rdf) rdfDiverted = residualTPD * 0.45;
+
+  const totalDiverted = orgDiverted + dryDiverted + rdfDiverted;
+  const landfillTPD   = Math.max(0, totalTPD - totalDiverted);
+  const divertRate    = (totalDiverted / totalTPD * 100);
+
+  // CO2
+  const co2Avoided       = (orgDiverted * 0.5 + dryDiverted * 0.1 + rdfDiverted * 0.05) * 365;
+  const co2LandfillSaved = totalDiverted * 0.4 * 365;
+  const co2Total         = co2Avoided + co2LandfillSaved;
+
+  // Revenue (₹ Lakhs/year)
+  let revenue = -8;
+  if (features.composting) revenue += orgDiverted * 365 * 0.003;
+  if (features.biogas)     revenue += organicTPD * segEff * 0.32 * 365 * 0.005;
+  if (features.recycling)  revenue += scrapRevLakh;
+  if (features.levy)       revenue += hh * 70 * 12 / 100000;
+  if (features.iot)        revenue += 2.4;
+  if (features.rdf)        revenue += rdfDiverted * 365 * 0.002;
+
+  // Jobs
+  let jobs = 0;
+  if (features.swm)        jobs += Math.round(hh / 800);
+  if (features.composting) jobs += 12;
+  if (features.biogas)     jobs += 8;
+  if (features.recycling)  jobs += 18;
+
+  return {
+    totalTPD, organicTPD, dryTPD, inertTPD, dryTotalTPD,
+    matTPD, matDiverted, matRevLakh, scrapRevLakh,
+    orgDiverted, dryDiverted, rdfDiverted, totalDiverted,
+    landfillTPD, divertRate, co2Total, revenue, jobs,
+    collectedTPD, segEff, coverage, hh,
+    norm, sum, inert
+  };
+}
+
+function scenarioName() {
+  const active = Object.values(features).filter(Boolean).length;
+  if (active === 0) return 'Baseline — No Interventions';
+  if (active <= 2)  return 'Basic Intervention';
+  if (active <= 4)  return 'Moderate Intervention';
+  if (active <= 6)  return 'Advanced Scenario';
+  return 'Comprehensive Zero-Waste Model';
+}
+
+function update() {
+  const d = compute();
+
+  // Slider labels
+  document.getElementById('lbl-hh').textContent  = parseInt(document.getElementById('sl-hh').value).toLocaleString('en-IN');
+  document.getElementById('lbl-kg').textContent  = parseFloat(document.getElementById('sl-kg').value).toFixed(1);
+  document.getElementById('lbl-org').textContent = document.getElementById('sl-org').value + '%';
+
+  // Dry sub-fraction labels
+  const fracs = ['plastic','paper','metal','glass','ewaste','textile'];
+  fracs.forEach(k => {
+    const pct = Math.round(d.norm[k] * d.sum);
+    document.getElementById('lbl-'+k).textContent = pct + '%';
+  });
+  document.getElementById('lbl-inert').textContent = Math.round(Math.max(0, 100 - d.sum)) + '%';
+  document.getElementById('lbl-drytpd').textContent = formatNum(d.dryTotalTPD, 2) + ' t/day';
+
+  // Normalised fraction bar
+  const barColors = { plastic:'#1565C0', paper:'#5D4037', metal:'#B0BEC5', glass:'#4DD0E1', ewaste:'#AB47BC', textile:'#EF9A9A' };
+  const totalSum = d.sum > 0 ? d.sum : 1;
+  document.getElementById('dry-norm-bar').innerHTML = fracs.map(k =>
+    `<div style="width:${(d.norm[k]*d.sum/totalSum*100).toFixed(1)}%;background:${barColors[k]};transition:width 0.3s"></div>`
+  ).join('') + `<div style="flex:1;background:#D0D8D1"></div>`;
+
+  // Scrap revenue preview
+  document.getElementById('scrap-rev-display').textContent =
+    features.recycling ? '₹ ' + formatNum(d.scrapRevLakh, 1) + ' L/yr' : '₹ — (enable recycling)';
+
+  // KPIs
+  const divert   = formatNum(d.divertRate, 1);
+  const landfill = formatNum(d.landfillTPD, 2);
+  const co2      = Math.round(d.co2Total);
+  const rev      = formatNum(Math.abs(d.revenue), 1);
+  const revSign  = d.revenue >= 0 ? '₹' : '-₹';
+
+  document.getElementById('kpi-divert').textContent   = divert + '%';
+  document.getElementById('kpi-landfill').textContent = landfill + ' t';
+  document.getElementById('kpi-co2').textContent      = co2.toLocaleString('en-IN') + ' t';
+  document.getElementById('kpi-rev').textContent      = revSign + rev + 'L';
+
+  const dDiv  = formatNum(d.divertRate - BASELINE_DIVERT, 1);
+  const dCo2  = Math.round(d.co2Total - BASELINE_CO2);
+  const dRev  = formatNum(d.revenue - BASELINE_REV, 1);
+
+  setDelta('kdelta-divert',   parseFloat(dDiv), '%', true);
+  setDelta('kdelta-landfill', -(d.totalTPD - d.landfillTPD), 't', false);
+  setDelta('kdelta-co2',      dCo2, 't', true);
+  setDelta('kdelta-rev',      parseFloat(dRev), 'L', true);
+
+  // Header
+  document.getElementById('hdr-waste').textContent    = formatNum(d.totalTPD, 2) + ' t/day';
+  document.getElementById('hdr-divert').textContent   = divert + '%';
+  document.getElementById('hdr-landfill').textContent = landfill + ' t/day';
+  document.getElementById('hdr-scenario').textContent = scenarioName();
+  document.getElementById('tbl-scenario-name').textContent = scenarioName();
+
+  updateCharts(d);
+  updateTable(d);
+}
+
+function setDelta(id, val, unit, upGood) {
+  const el = document.getElementById(id);
+  if (val === 0 || isNaN(val)) { el.textContent = '—'; el.className = 'kpi-delta neu'; return; }
+  const pos = val > 0;
+  const isGood = (upGood && pos) || (!upGood && !pos);
+  el.textContent = (pos ? '+' : '') + formatNum(val,1) + unit;
+  el.className = 'kpi-delta ' + (isGood ? 'up' : 'down');
+}
+
+function updateCharts(d) {
+  const matLabels = ['Plastic','Paper','Metal','Glass','E-waste','Textiles'];
+  const matKeys   = ['plastic','paper','metal','glass','ewaste','textile'];
+  const matColors = ['#1565C0','#5D4037','#90A4AE','#26C6DA','#AB47BC','#EF9A9A'];
+
+  // ── Stream (Doughnut) ──
+  const streamData   = [
+    parseFloat(formatNum(d.orgDiverted,  3)),
+    parseFloat(formatNum(d.dryDiverted,  3)),
+    parseFloat(formatNum(d.rdfDiverted,  3)),
+    parseFloat(formatNum(d.landfillTPD,  3))
+  ];
+  const streamLabels = ['Composting/Biogas','Recycling','RDF/Co-process','Landfill'];
+  const streamColors = ['#1B6B3A','#2D72C8','#0E6B6B','#F0A500'];
+
+  document.getElementById('legend-stream').innerHTML = streamLabels.map((l,i)=>
+    `<div class="legend-item"><div class="legend-dot" style="background:${streamColors[i]}"></div>${l}</div>`).join('');
+
+  if (!chartStream) {
+    chartStream = new Chart(document.getElementById('chartStream'), {
+      type: 'doughnut',
+      data: { labels: streamLabels, datasets: [{ data: streamData, backgroundColor: streamColors, borderWidth: 2, borderColor: '#fff' }] },
+      options: { responsive: true, maintainAspectRatio: false, cutout: '62%',
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${formatNum(ctx.parsed,2)} t/day` } } } }
+    });
+  } else {
+    chartStream.data.datasets[0].data = streamData;
+    chartStream.update('active');
+  }
+
+  // ── Pathway (Horizontal bar) ──
+  const pathLabels = [], pathData = [], pathColors = [];
+  if (features.composting) { pathLabels.push('Composting'); pathData.push(parseFloat(formatNum(d.orgDiverted*0.56,3))); pathColors.push('#1B6B3A'); }
+  if (features.biogas)     { pathLabels.push('Biogas');     pathData.push(parseFloat(formatNum(d.orgDiverted*0.44,3))); pathColors.push('#2E9B55'); }
+  if (features.recycling)  { pathLabels.push('Recycling');  pathData.push(parseFloat(formatNum(d.dryDiverted,3)));      pathColors.push('#2D72C8'); }
+  if (features.rdf)        { pathLabels.push('RDF');        pathData.push(parseFloat(formatNum(d.rdfDiverted,3)));      pathColors.push('#0E6B6B'); }
+  if (!pathLabels.length)  { pathLabels.push('No active pathways'); pathData.push(0); pathColors.push('#C8CEC9'); }
+
+  document.getElementById('legend-pathway').innerHTML = pathLabels.map((l,i)=>
+    `<div class="legend-item"><div class="legend-dot" style="background:${pathColors[i]}"></div>${l}</div>`).join('');
+
+  if (!chartPathway) {
+    chartPathway = new Chart(document.getElementById('chartPathway'), {
+      type: 'bar',
+      data: { labels: pathLabels, datasets: [{ data: pathData, backgroundColor: pathColors, borderRadius: 4 }] },
+      options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${formatNum(ctx.parsed.x,2)} t/day` } } },
+        scales: { x: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font:{size:11} }, title:{ display:true, text:'t/day', font:{size:10} } },
+                  y: { grid: { display: false }, ticks: { font:{size:11} } } } }
+    });
+  } else {
+    chartPathway.data.labels = pathLabels;
+    chartPathway.data.datasets[0].data = pathData;
+    chartPathway.data.datasets[0].backgroundColor = pathColors;
+    chartPathway.update('active');
+  }
+
+  // ── Dry Waste Sub-fractions (Grouped bar: recoverable vs residual) ──
+  const dryRecovData = matKeys.map(k => parseFloat(formatNum((d.matDiverted[k]||0)*1000, 1))); // kg/day
+  const dryResidData = matKeys.map(k => parseFloat(formatNum(Math.max(0,(d.matTPD[k]||0)-(d.matDiverted[k]||0))*1000, 1)));
+
+  document.getElementById('legend-dry').innerHTML =
+    `<div class="legend-item"><div class="legend-dot" style="background:#2D72C8"></div>Recovered</div>` +
+    `<div class="legend-item"><div class="legend-dot" style="background:#EEF0EE;border:1px solid #C8CEC9"></div>Residual to landfill</div>`;
+
+  if (!chartDry) {
+    chartDry = new Chart(document.getElementById('chartDry'), {
+      type: 'bar',
+      data: {
+        labels: matLabels,
+        datasets: [
+          { label: 'Recovered',          data: dryRecovData, backgroundColor: matColors, borderRadius: 3 },
+          { label: 'Residual to landfill', data: dryResidData, backgroundColor: 'rgba(200,206,201,0.5)', borderRadius: 3, borderWidth: 1, borderColor: '#C8CEC9' }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { mode:'index', intersect:false,
+          callbacks: { label: ctx => ` ${ctx.dataset.label}: ${formatNum(ctx.parsed.y,1)} kg/day` } } },
+        scales: {
+          x: { stacked: true, grid:{display:false}, ticks:{font:{size:10}} },
+          y: { stacked: true, grid:{color:'rgba(0,0,0,0.05)'}, ticks:{font:{size:10}}, title:{display:true,text:'kg/day',font:{size:9}} }
+        }
+      }
+    });
+  } else {
+    chartDry.data.datasets[0].data = dryRecovData;
+    chartDry.data.datasets[1].data = dryResidData;
+    chartDry.update('active');
+  }
+
+  // ── Scrap Revenue by Material (Bar) ──
+  const scrapRevData = matKeys.map(k => parseFloat(formatNum(d.matRevLakh[k]||0, 2)));
+  document.getElementById('legend-scrap').innerHTML =
+    matLabels.map((l,i)=>`<div class="legend-item"><div class="legend-dot" style="background:${matColors[i]}"></div>${l}</div>`).join('');
+
+  if (!chartScrap) {
+    chartScrap = new Chart(document.getElementById('chartScrap'), {
+      type: 'bar',
+      data: { labels: matLabels, datasets: [{ data: scrapRevData, backgroundColor: matColors, borderRadius: 4 }] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend:{ display:false }, tooltip:{ callbacks:{ label: ctx => ` ₹${formatNum(ctx.parsed.y,2)}L/yr` } } },
+        scales: {
+          x: { grid:{display:false}, ticks:{font:{size:10}} },
+          y: { grid:{color:'rgba(0,0,0,0.05)'}, ticks:{font:{size:10}}, title:{display:true,text:'₹ Lakhs/yr',font:{size:9}} }
+        }
+      }
+    });
+  } else {
+    chartScrap.data.datasets[0].data = scrapRevData;
+    chartScrap.update('active');
+  }
+
+  // ── Timeline (Line) ──
+  const years = [2025,2026,2027,2028,2029,2030];
+  const growth = 1.025;
+  const tl_total    = years.map((_,i) => parseFloat(formatNum(d.totalTPD   * Math.pow(growth,i), 2)));
+  const tl_diverted = years.map((_,i) => parseFloat(formatNum(d.totalDiverted * Math.pow(growth,i) * (1+i*0.03), 2)));
+  const tl_landfill = years.map((_,i) => parseFloat(formatNum(Math.max(0, tl_total[i]-tl_diverted[i]), 2)));
+
+  if (!chartTimeline) {
+    chartTimeline = new Chart(document.getElementById('chartTimeline'), {
+      type: 'line',
+      data: { labels: years, datasets: [
+        { label:'Diverted', data:tl_diverted, borderColor:'#1B6B3A', backgroundColor:'rgba(27,107,58,0.08)', fill:true, tension:0.3, pointRadius:4, pointHoverRadius:6 },
+        { label:'Landfill', data:tl_landfill, borderColor:'#F0A500', backgroundColor:'rgba(240,165,0,0.07)',  fill:true, tension:0.3, pointRadius:4, pointHoverRadius:6 },
+        { label:'Total',    data:tl_total,    borderColor:'#C8CEC9', borderDash:[5,3], fill:false, tension:0.3, pointRadius:3 }
+      ]},
+      options: { responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{display:false}, tooltip:{ mode:'index', intersect:false,
+          callbacks:{ label: ctx => ` ${ctx.dataset.label}: ${formatNum(ctx.parsed.y,2)} t/day` } } },
+        scales: {
+          x: { grid:{color:'rgba(0,0,0,0.05)'}, ticks:{font:{size:11}} },
+          y: { grid:{color:'rgba(0,0,0,0.05)'}, ticks:{font:{size:11}}, title:{display:true,text:'t/day',font:{size:10}} }
+        }
+      }
+    });
+  } else {
+    chartTimeline.data.datasets[0].data = tl_diverted;
+    chartTimeline.data.datasets[1].data = tl_landfill;
+    chartTimeline.data.datasets[2].data = tl_total;
+    chartTimeline.update('active');
+  }
+}
+
+function updateTable(d) {
+  const rows = [
+    { label: 'Total waste generated', val: formatNum(d.totalTPD,2)+' t/day', bench: '≤ 18 t/day', pct: Math.min(100, d.totalTPD/18*100), col: '#F0A500', tag: d.totalTPD<=18?'green':'red', tagTxt: d.totalTPD<=18?'Within capacity':'Exceeds SWM limit' },
+    { label: 'Household coverage', val: formatNum(d.coverage*100,0)+'%', bench: '100% (SWM Rules)', pct: d.coverage*100, col: '#1B6B3A', tag: d.coverage>=0.9?'green':'amber', tagTxt: d.coverage>=0.9?'Adequate':'Needs expansion' },
+    { label: 'Organic waste diverted', val: formatNum(d.orgDiverted/d.organicTPD*100,1)+'%', bench: '>60% CPCB target', pct: d.orgDiverted/d.organicTPD*100, col: '#1B6B3A', tag: d.orgDiverted/d.organicTPD>=0.6?'green':'amber', tagTxt: d.orgDiverted/d.organicTPD>=0.6?'On target':'Below target' },
+    { label: 'Dry recyclables recovered', val: formatNum(d.dryDiverted/(d.dryTPD||0.01)*100,1)+'%', bench: '>50%', pct: d.dryDiverted/(d.dryTPD||0.01)*100, col: '#2D72C8', tag: d.dryDiverted/(d.dryTPD||0.01)>=0.5?'green':'amber', tagTxt: d.dryDiverted/(d.dryTPD||0.01)>=0.5?'On track':'Below target' },
+    { label: 'Scrap revenue from dry waste', val: '₹'+formatNum(d.scrapRevLakh,1)+'L/yr', bench: '₹5L+/yr', pct: Math.min(100,d.scrapRevLakh/20*100), col: '#1565C0', tag: d.scrapRevLakh>=5?'green':d.scrapRevLakh>0?'amber':'red', tagTxt: d.scrapRevLakh>=5?'Strong revenue':d.scrapRevLakh>0?'Partial':'Not active' },
+    { label: 'High-value materials (metal+e-waste)', val: formatNum(((d.matDiverted.metal||0)+(d.matDiverted.ewaste||0))*1000,1)+' kg/day', bench: 'Maximise recovery', pct: Math.min(100,((d.matDiverted.metal||0)+(d.matDiverted.ewaste||0))/(((d.matTPD.metal||0)+(d.matTPD.ewaste||0))||0.01)*100), col: '#AB47BC', tag: ((d.matDiverted.metal||0)+(d.matDiverted.ewaste||0))/(((d.matTPD.metal||0)+(d.matTPD.ewaste||0))||0.01)>=0.7?'green':'amber', tagTxt: 'High unit value' },
+    { label: 'Landfill diversion rate', val: formatNum(d.divertRate,1)+'%', bench: '>75% (best practice)', pct: d.divertRate, col: '#1B6B3A', tag: d.divertRate>=75?'green': d.divertRate>=40?'amber':'red', tagTxt: d.divertRate>=75?'Excellent': d.divertRate>=40?'Progressing':'Critical' },
+    { label: 'CO₂ equivalent avoided', val: Math.round(d.co2Total).toLocaleString('en-IN')+' t/yr', bench: '>500 t/yr', pct: Math.min(100, d.co2Total/2000*100), col: '#0E6B6B', tag: d.co2Total>=500?'green':'amber', tagTxt: d.co2Total>=500?'Significant':'Moderate' },
+    { label: 'Annual net revenue/savings', val: (d.revenue>=0?'₹':'−₹')+formatNum(Math.abs(d.revenue),1)+'L', bench: 'Break-even+', pct: Math.min(100, Math.max(0,(d.revenue+8)/25*100)), col: '#1B6B3A', tag: d.revenue>=0?'green':'red', tagTxt: d.revenue>=0?'Surplus':'Cost burden' },
+    { label: 'Jobs created (direct)', val: d.jobs+' positions', bench: '≥30 jobs', pct: Math.min(100, d.jobs/60*100), col: '#2D72C8', tag: d.jobs>=30?'green': d.jobs>0?'amber':'red', tagTxt: d.jobs>=30?'Good employment':'Limited jobs' }
+  ];
+
+  const tagClass = { green: 'badge-green', amber: 'badge-amber', red: 'badge-red', blue: 'badge-blue' };
+
+  document.getElementById('outcome-tbody').innerHTML = rows.map(r => `
+    <tr>
+      <td style="font-size:13px;font-weight:500">${r.label}</td>
+      <td><span class="val-mono">${r.val}</span></td>
+      <td style="font-size:11px;color:var(--ink-3)">${r.bench}</td>
+      <td><span class="badge-sm ${tagClass[r.tag]}">${r.tagTxt}</span></td>
+      <td class="bar-cell">
+        <div style="background:#EEF0EE;border-radius:3px;overflow:hidden;height:6px">
+          <div class="mini-bar" style="width:${Math.min(100,Math.max(0,r.pct)).toFixed(1)}%;background:${r.col}"></div>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// Init
+update();
+</script>
+</body>
+</html>
