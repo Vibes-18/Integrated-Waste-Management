@@ -26,7 +26,8 @@ Technical and commercial deliverables for the Integrated Solid Waste Management 
 
 ## Data status
 
-Figures in these deliverables are **working estimates pending verification** unless stated otherwise, and are badged as such inside each file (e.g. "PROPOSED ESTIMATE", `[VERIFY]`). Key items still to be confirmed with the TMC include the household count and daily tonnage, the ward-level waste characterisation, and current statutory/incentive rates. 
+- Figures in these deliverables are **working estimates pending verification** unless stated otherwise, and are badged as such inside each file (e.g. "PROPOSED ESTIMATE", `[VERIFY]`). Key items still to be confirmed with the TMC include the household count and daily tonnage, the ward-level waste characterisation, and current statutory/incentive rates. 
+
 ---
 
 ## Notes
