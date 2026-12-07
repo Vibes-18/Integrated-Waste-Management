@@ -64,8 +64,3 @@ assets/    waste composition, gap matrices, cross-study comparison (PNG)
 ## Note on data
 
 - Produced under a consulting engagement. **Figures are illustrative / working estimates pending client verification** unless stated otherwise, and are badged as such inside each file (e.g. "PROPOSED ESTIMATE", `[VERIFY]`).
-
-## About
-
-- Portfolio / CV: **[add your CV or portfolio URL here]**
-- LinkedIn: **[add your LinkedIn URL here]**
