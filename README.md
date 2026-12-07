@@ -17,7 +17,7 @@ A portfolio case study of an end-to-end solid-waste-management (SWM) programme d
 - **Model Logic & Formula Reference** — logic-flow diagrams and formula walkthroughs for the simulator and the financial model:
   `https://vibes-18.github.io/Integrated-Waste-Management/tools/Model_Logic_and_Formula_Reference.html`
 
-*(GitHub does not render `.html` in the repo view — use the links above, or open the files locally in a browser.)*
+*(Use .html links above and open them in the browser)*
 
 ---
 
