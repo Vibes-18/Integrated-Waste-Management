@@ -20,8 +20,10 @@ A portfolio case study of an end-to-end solid-waste-management (SWM) programme d
 *(Use .html links above and open them in the browser)*
 
 ## Financial Dashboards (Excel)
-**SWM Financial Model** - https://github.com/Vibes-18/Integrated-Waste-Management/blob/main/models/Kushalnagar_SWM_Financial_Model.xlsx
-**Plastic Recycking Model** - https://github.com/Vibes-18/Integrated-Waste-Management/blob/main/models/Kushalnagar_Plastic_Recycling_Model.xlsx
+
+- **SWM Financial Model** - `https://github.com/Vibes-18/Integrated-Waste-Management/blob/main/models/Kushalnagar_SWM_Financial_Model.xlsx`
+- **Plastic Recycking Model** - `https://github.com/Vibes-18/Integrated-Waste-Management/blob/main/models/Kushalnagar_Plastic_Recycling_Model.xlsx`
+
 ---
 
 ## The problem
